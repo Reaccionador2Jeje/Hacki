@@ -42,6 +42,14 @@ Hacki/
 - Para la interfaz: navegador moderno con JavaScript habilitado.
 - Para imágenes: ComfyUI local, modelos instalados allí y un workflow exportado en formato API.
 
+## Entrenamiento automatizado con GitHub Actions
+
+El repositorio incluye un corpus inicial original en español en `data/train.jsonl` para comprobar el pipeline. Es un conjunto pequeño de arranque, no un dataset suficiente para producir un asistente competente.
+
+El workflow `.github/workflows/train.yml` valida el JSONL y entrena el modelo en GitHub Actions cuando se actualiza `data/train.jsonl` en `main`. También puede ejecutarse manualmente desde **Actions → Hacki Training → Run workflow**, eligiendo entre 1 y 10000 pasos. El checkpoint y sus metadatos se publican como artefacto durante 30 días.
+
+Los Pull Requests validan el corpus, pero no entrenan ni publican checkpoints. Antes de ampliar el corpus, revisa licencias, calidad, privacidad y diversidad de ejemplos.
+
 ## Preparar y entrenar el modelo
 
 Crea `data/train.jsonl` con ejemplos propios. Cada línea es un objeto JSON con un campo `text`:
