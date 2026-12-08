@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1425">
+  <meta name="description" content="Hacki AI — asistente virtual open-source con modelo local de AtDev.">
+  <title>Hacki AI</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="./"><span class="brand-mark">H</span><span>Hacki <small>AI</small></span></a>
+      <button class="new-chat" id="new-chat">＋ Nueva conversación</button>
+      <div class="side-label">ESPACIO</div>
+      <button class="nav active" data-view="chat">◉ <span>Conversación</span></button>
+      <button class="nav" data-view="images">✧ <span>Imágenes</span></button>
+      <button class="nav" data-view="settings">⚙ <span>Configuración</span></button>
+      <div class="side-bottom">
+        <div class="status-dot"></div>
+        <div><strong>Modelo local</strong><small id="connection-state">Sin conectar</small></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="mobile-brand">Hacki <span>AI</span></div><span class="open-source">OPEN SOURCE</span></header>
+      <section class="view active" id="view-chat">
+        <div class="welcome" id="welcome">
+          <div class="orb">H</div>
+          <p class="eyebrow">ATDEV · LOCAL AI</p>
+          <h1>Hola, soy <span>Hacki.</span></h1>
+          <p class="sub">Tu espacio de conversación con una IA experimental creada por AtDev. Tus mensajes se procesan en tu propio dispositivo cuando conectas el runtime local.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Preséntate y cuéntame qué puedes hacer.">Conócete</button>
+            <button class="suggestion" data-prompt="Ayúdame a organizar una idea de proyecto.">Organizar una idea</button>
+            <button class="suggestion" data-prompt="Explícame cómo funciona un modelo de lenguaje pequeño.">Aprender algo</button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <form class="composer" id="chat-form">
+          <textarea id="message" rows="1" maxlength="4000" placeholder="Escribe un mensaje..." aria-label="Mensaje"></textarea>
+          <button class="send" type="submit" aria-label="Enviar mensaje">↑</button>
+          <div class="composer-note">Hacki AI experimental · Inferencia local · No envíes información sensible</div>
+        </form>
+      </section>
+      <section class="view" id="view-images">
+        <div class="page-heading"><p class="eyebrow">HACKI IMAGINE</p><h1>Crear imágenes</h1><p>Conecta una instalación local de ComfyUI. La generación y los modelos permanecen en tu dispositivo.</p></div>
+        <form id="image-form" class="image-panel">
+          <label for="image-prompt">Describe la imagen</label>
+          <textarea id="image-prompt" rows="3" placeholder="Una ciudad futurista bajo un cielo azul..."></textarea>
+          <button class="primary" type="submit">Generar en ComfyUI local</button>
+          <p id="image-status" class="muted">Necesitas ComfyUI ejecutándose localmente y un workflow API configurado en Ajustes.</p>
+          <div id="image-results" class="image-results"></div>
+        </form>
+      </section>
+      <section class="view" id="view-settings">
+        <div class="page-heading"><p class="eyebrow">PREFERENCIAS</p><h1>Configuración</h1><p>Conexiones locales. Estos ajustes se guardan en este navegador.</p></div>
+        <div class="settings-panel">
+          <label for="runtime-url">Hacki runtime URL</label><input id="runtime-url" value="http://127.0.0.1:8765">
+          <div class="setting-help">Servidor local de inferencia de Hacki. No es un servicio remoto.</div>
+          <label for="comfy-url">ComfyUI URL</label><input id="comfy-url" value="http://127.0.0.1:8188">
+          <label for="workflow">ComfyUI API workflow (JSON)</label><textarea id="workflow" rows="9" placeholder='Pega aquí el JSON exportado con "Save (API Format)" desde ComfyUI.'></textarea>
+          <label for="prompt-node">ID del nodo de texto positivo</label><input id="prompt-node" placeholder="Ej. 6">
+          <button class="primary" id="save-settings" type="button">Guardar configuración</button>
+          <p id="settings-status" class="muted"></p>
+        </div>
+      </section>
+      <footer>Hacki AI <span>·</span> Código abierto <span>·</span> IA local experimental</footer>
+    </main>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
