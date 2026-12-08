@@ -55,13 +55,26 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(204, {})
 
+    def _origin_is_allowed(self):
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        local_origin = origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:")
+        return origin in self.allowed_origins or local_origin
+
     def do_GET(self):
+        if not self._origin_is_allowed():
+            self._send(403, {"error": "origin_not_allowed"})
+            return
         if self.path == "/health":
             self._send(200, {"status": "ok", "model": "Hacki small decoder", "device": self.device})
         else:
             self._send(404, {"error": "not_found"})
 
     def do_POST(self):
+        if not self._origin_is_allowed():
+            self._send(403, {"error": "origin_not_allowed"})
+            return
         if self.path != "/api/chat":
             self._send(404, {"error": "not_found"})
             return
