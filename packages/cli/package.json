@@ -1,0 +1,22 @@
+{
+  "name": "@atdev/hacki-cli",
+  "version": "0.1.0",
+  "description": "CLI for running and testing local Hacki AI prototype checkpoints",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "hacki": "./bin/hacki.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "pack:check": "npm pack --dry-run"
+  },
+  "keywords": ["hacki", "atdev", "ai", "llm", "cli", "local-inference"]
+}
