@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,10 +11,31 @@ requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "AtDev" }]
 dependencies = []
+keywords = ["ai", "local-ai", "language-model", "transformer", "atdev"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/Reaccionador2Jeje/Hacki"
+Repository = "https://github.com/Reaccionador2Jeje/Hacki"
+Issues = "https://github.com/Reaccionador2Jeje/Hacki/issues"
+
+[project.scripts]
+hacki = "hacki.cli:main"
 
 [project.optional-dependencies]
 model = ["torch>=2.2"]
-dev = ["keyring>=25.0"]
+dev = ["build>=1.2", "pytest>=8.0", "twine>=5.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
