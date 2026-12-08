@@ -12,9 +12,13 @@ on:
     branches: [main]
     paths:
       - "data/train.jsonl"
+      - "src/hacki/model/**"
+      - ".github/workflows/train.yml"
   pull_request:
     paths:
       - "data/train.jsonl"
+      - "src/hacki/model/**"
+      - ".github/workflows/train.yml"
 
 permissions:
   contents: read
@@ -100,6 +104,10 @@ jobs:
           PY
           python -m hacki.model.train --data data/train.jsonl --output artifacts/hacki.pt --steps "$TRAINING_STEPS"
 
+      - name: Evaluate checkpoint
+        run: |
+          python -m hacki.model.evaluate --checkpoint artifacts/hacki.pt --output artifacts/evaluation-samples.json
+
       - name: Write training metadata
         env:
           TRAINING_STEPS: ${{ github.event.inputs.steps || '300' }}
@@ -108,9 +116,11 @@ jobs:
           import json
           import os
           import platform
+          import torch
           from datetime import datetime, timezone
           from pathlib import Path
 
+          checkpoint = torch.load("artifacts/hacki.pt", map_location="cpu", weights_only=True)
           metadata = {
               "model": "Hacki AI",
               "repository": os.environ["GITHUB_REPOSITORY"],
@@ -120,6 +130,7 @@ jobs:
               "python": platform.python_version(),
               "training_steps": int(os.environ["TRAINING_STEPS"]),
               "checkpoint": "hacki.pt",
+              "metrics": checkpoint.get("metrics", {}),
           }
           Path("artifacts/training-metadata.json").write_text(
               json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
