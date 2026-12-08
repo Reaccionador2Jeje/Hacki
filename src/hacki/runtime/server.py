@@ -26,19 +26,33 @@ class Handler(BaseHTTPRequestHandler):
     model = None
     config = None
     device = "cpu"
+    allowed_origins = set()
+
+    def _cors_headers(self):
+        origin = self.headers.get("Origin")
+        local_origin = bool(origin and (origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:")))
+        if origin and (origin in self.allowed_origins or local_origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
 
     def _send(self, status: int, payload: dict):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
     def do_OPTIONS(self):
+        origin = self.headers.get("Origin")
+        local_origin = bool(origin and (origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:")))
+        if origin and origin not in self.allowed_origins and not local_origin:
+            self._send(403, {"error": "origin_not_allowed"})
+            return
         self._send(204, {})
 
     def do_GET(self):
@@ -83,12 +97,14 @@ def main():
     parser.add_argument("--checkpoint", default="artifacts/hacki.pt")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--allow-origin", default="", help="Comma-separated trusted web origins, e.g. https://hacki.pages.dev")
     args = parser.parse_args()
     if args.host not in {"127.0.0.1", "localhost"}:
         raise SystemExit("Security: Hacki runtime only binds to localhost.")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, config = load_model(Path(args.checkpoint), device)
     Handler.model, Handler.config, Handler.device = model, config, device
+    Handler.allowed_origins = {origin.strip() for origin in args.allow_origin.split(",") if origin.strip()}
     print(f"Hacki local runtime at http://{args.host}:{args.port} ({device})")
     ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
 
