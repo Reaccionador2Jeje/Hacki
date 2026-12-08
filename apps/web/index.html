@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1425">
   <meta name="description" content="Hacki AI — asistente virtual open-source con modelo local de AtDev.">
-  <title>Hacki AI</title>
+  <title>Hacki Studio · AtDev</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="manifest" href="./manifest.webmanifest">
 </head>
@@ -30,7 +30,7 @@
           <div class="orb">H</div>
           <p class="eyebrow">ATDEV · LOCAL AI</p>
           <h1>Hola, soy <span>Hacki.</span></h1>
-          <p class="sub">Tu espacio de conversación con una IA experimental creada por AtDev. Tus mensajes se procesan en tu propio dispositivo cuando conectas el runtime local.</p>
+          <p class="sub">Laboratorio de AtDev para conversar y probar los modelos prototipo de Hacki. La inferencia se ejecuta en tu propio dispositivo.</p>
           <div class="suggestions">
             <button class="suggestion" data-prompt="Preséntate y cuéntame qué puedes hacer.">Conócete</button>
             <button class="suggestion" data-prompt="Ayúdame a organizar una idea de proyecto.">Organizar una idea</button>
@@ -57,6 +57,7 @@
       <section class="view" id="view-settings">
         <div class="page-heading"><p class="eyebrow">PREFERENCIAS</p><h1>Configuración</h1><p>Conexiones locales. Estos ajustes se guardan en este navegador.</p></div>
         <div class="settings-panel">
+          <div class="setting-help"><strong>Hacki CLI · npm</strong><br>Instala el CLI para iniciar distintos checkpoints desde tu terminal:<br><code>npm install -g @atdev/hacki-cli</code><br><code>hacki setup</code><br><code>hacki serve --checkpoint ./artifacts/hacki.pt --allow-origin https://hacki.pages.dev</code><br>En otra terminal: <code>hacki chat</code>. El paquete npm estará disponible después de publicarse.</div>
           <label for="runtime-url">Hacki runtime URL</label><input id="runtime-url" value="http://127.0.0.1:8765">
           <div class="setting-help">Servidor local de inferencia de Hacki. No es un servicio remoto.</div>
           <label for="comfy-url">ComfyUI URL</label><input id="comfy-url" value="http://127.0.0.1:8188">
