@@ -126,7 +126,7 @@ async function checkRuntime() {
   try {
     const response = await fetch(`${state.runtime}/health`, { signal: AbortSignal.timeout(1800) });
     const data = await response.json();
-    $("connection-state").textContent = response.ok ? `Conectado · ${data.device}` : "No disponible";
+    $("connection-state").textContent = response.ok ? `Conectado · ${data.model || "Hacki"} · ${data.device}` : "No disponible";
     document.querySelector(".status-dot").style.background = response.ok ? "#61d6a0" : "#d39d5b";
   } catch {
     $("connection-state").textContent = "Sin conectar";
