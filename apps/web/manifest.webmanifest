@@ -1,0 +1,10 @@
+{
+  "name": "Hacki AI",
+  "short_name": "Hacki",
+  "description": "Asistente de IA local y open-source de AtDev",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a1020",
+  "theme_color": "#0c1425",
+  "icons": []
+}
