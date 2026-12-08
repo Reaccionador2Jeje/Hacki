@@ -1,0 +1,143 @@
+name: Hacki Training
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Número de pasos de entrenamiento"
+        required: true
+        default: "300"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - "data/train.jsonl"
+      - "src/hacki/model/**"
+      - "pyproject.toml"
+      - ".github/workflows/train.yml"
+  pull_request:
+    paths:
+      - "data/**"
+      - "src/hacki/model/**"
+      - "pyproject.toml"
+      - ".github/workflows/train.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hacki-training-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate training corpus
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate JSONL corpus
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/train.jsonl")
+          if not path.is_file():
+              raise SystemExit("data/train.jsonl is missing. Add a curated JSONL corpus before training.")
+
+          records = 0
+          characters = 0
+          for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+              if not line.strip():
+                  continue
+              try:
+                  record = json.loads(line)
+              except json.JSONDecodeError as exc:
+                  raise SystemExit(f"Invalid JSON on line {line_number}: {exc}") from exc
+              text = record.get("text") if isinstance(record, dict) else None
+              if not isinstance(text, str) or not text.strip():
+                  raise SystemExit(f"Line {line_number} must contain a non-empty string field named 'text'.")
+              records += 1
+              characters += len(text)
+
+          if records == 0:
+              raise SystemExit("The training corpus contains no usable records.")
+          print(f"Validated {records} records ({characters} characters).")
+          PY
+
+  train:
+    name: Train Hacki model
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Hacki training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[model]"
+
+      - name: Train model
+        env:
+          TRAINING_STEPS: ${{ github.event.inputs.steps || '300' }}
+        run: |
+          python - <<'PY'
+          import os
+          steps = int(os.environ["TRAINING_STEPS"])
+          if not 1 <= steps <= 10000:
+              raise SystemExit("Training steps must be between 1 and 10000.")
+          print(f"Starting Hacki training for {steps} steps.")
+          PY
+          python -m hacki.model.train --data data/train.jsonl --output artifacts/hacki.pt --steps "$TRAINING_STEPS"
+
+      - name: Write training metadata
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import platform
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          metadata = {
+              "model": "Hacki AI",
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "commit": os.environ["GITHUB_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "created_at": datetime.now(timezone.utc).isoformat(),
+              "python": platform.python_version(),
+              "training_steps": int(os.environ.get("TRAINING_STEPS", "300")),
+              "checkpoint": "hacki.pt",
+          }
+          Path("artifacts/training-metadata.json").write_text(
+              json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+        env:
+          TRAINING_STEPS: ${{ github.event.inputs.steps || '300' }}
+
+      - name: Upload trained checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: hacki-checkpoint-${{ github.run_number }}
+          path: |
+            artifacts/hacki.pt
+            artifacts/training-metadata.json
+          if-no-files-found: error
+          retention-days: 30
