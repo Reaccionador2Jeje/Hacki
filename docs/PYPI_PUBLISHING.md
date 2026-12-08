@@ -29,8 +29,7 @@ PyTorch is optional because it is large and is not needed for package metadata o
 
 ## Configure PyPI Trusted Publishing
 
-1. Create the project on PyPI by publishing its first release using a trusted initial publisher or an approved one-time upload method.
-2. In the PyPI project settings, open **Publishing** and add a GitHub Actions trusted publisher.
+1. In PyPI, open **Publishing** and register a pending GitHub Actions publisher for the new project. A pending publisher can create the project on its first successful upload; it does not reserve the name before that upload.
 3. Set owner to `Reaccionador2Jeje`, repository to `Hacki`, workflow filename to `pypi-publish.yml`, and environment name to `pypi`.
 4. In GitHub, create the repository environment named exactly `pypi` under **Settings → Environments**.
 5. Update `pyproject.toml` and `src/hacki/__init__.py` together for each release.
