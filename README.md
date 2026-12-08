@@ -1,6 +1,6 @@
 # Hacki AI
 
-**Hacki AI** es un proyecto open-source de AtDev para desarrollar un modelo conversacional propio, entrenable desde cero y ejecutado localmente. Incluye una aplicación web estática para GitHub Pages.
+**Hacki AI** es un proyecto open-source de AtDev para desarrollar un modelo conversacional propio, entrenable desde cero y ejecutado localmente. Incluye Hacki CLI para npm y una aplicación web estática desplegable en Cloudflare Pages.
 
 Hacki es una asistente virtual de IA con personalidad configurable, tono tranquilo y conversacional. Es software: no una persona ni una pareja humana.
 
@@ -12,7 +12,9 @@ Hacki es una asistente virtual de IA con personalidad configurable, tono tranqui
 - [x] Runtime HTTP local enlazado exclusivamente a localhost.
 - [x] Interfaz web de conversación.
 - [x] Conexión opcional a ComfyUI local para generar imágenes.
-- [x] Workflow de despliegue a GitHub Pages.
+- [x] CLI npm para iniciar el runtime y probar checkpoints.
+- [x] Configuración de despliegue estático en Cloudflare Pages.
+- [x] Evaluación de checkpoints y muestras de respuestas.
 - [ ] Corpus de entrenamiento curado y con licencia compatible.
 - [ ] Primer checkpoint entrenado y evaluado.
 - [ ] Pruebas completas en Linux, Android y navegadores compatibles.
@@ -23,7 +25,8 @@ El modelo incluido es una arquitectura entrenable, **no un modelo preentrenado**
 
 ```text
 Hacki/
-├── apps/web/                 # App estática para GitHub Pages
+├── apps/web/                 # Hacki Studio: interfaz web estática
+├── packages/cli/             # CLI instalable desde npm
 ├── data/                     # Instrucciones para corpus JSONL
 ├── docs/                     # Documentación
 ├── src/hacki/
@@ -86,15 +89,28 @@ La pestaña **Imágenes** se conecta a ComfyUI en `http://127.0.0.1:8188` por de
 
 La generación usa el modelo que tengas instalado en ComfyUI; no descarga modelos automáticamente.
 
-## GitHub Pages
+## Hacki CLI para npm
 
-El workflow `.github/workflows/pages.yml` publica `apps/web` al hacer push. En GitHub, abre **Settings → Pages** y selecciona **GitHub Actions** como fuente si todavía no está configurado.
+El paquete está en `packages/cli` y se publica como `@atdev/hacki-cli`. Cuando esté publicado:
 
-La URL del sitio será:
+```bash
+npm install -g @atdev/hacki-cli
+hacki setup
+hacki doctor
+hacki serve --checkpoint ./artifacts/hacki.pt --allow-origin https://TU-PROYECTO.pages.dev
+```
 
-https://reaccionador2jeje.github.io/Hacki/
+En otra terminal puedes ejecutar `hacki chat` o abrir Hacki Studio desde el navegador. El CLI no descarga pesos automáticamente: extrae primero `hacki.pt` desde el artefacto de GitHub Actions. Revisa [la guía del CLI](packages/cli/README.md).
 
-GitHub Pages aloja solamente la interfaz. La inferencia y la generación de imágenes siguen ejecutándose en el dispositivo del usuario.
+El workflow `.github/workflows/npm-publish.yml` prueba y publica el paquete al crear un tag `cli-v*` o al ejecutarlo manualmente. Requiere configurar el secreto `NPM_TOKEN` en GitHub y tener acceso al scope `@atdev` de npm.
+
+## Cloudflare Pages
+
+Conecta el repositorio `Reaccionador2Jeje/Hacki` en **Workers & Pages → Create → Pages → Connect to Git**. Usa la rama `main`, deja vacío el comando de compilación y configura `apps/web` como directorio de salida. La app es estática y no necesita un proceso de build.
+
+La configuración también está en `wrangler.toml`; consulta [docs/CLOUDFLARE_PAGES.md](docs/CLOUDFLARE_PAGES.md) para el despliegue con Git o Wrangler.
+
+Después del despliegue, inicia el CLI con el origen exacto de tu sitio mediante `--allow-origin`. La web y el runtime deben abrirse en el mismo dispositivo: el runtime local no se expone a Internet. GitHub Pages sigue disponible como alternativa mediante `.github/workflows/pages.yml`.
 
 ## Seguridad y privacidad
 
