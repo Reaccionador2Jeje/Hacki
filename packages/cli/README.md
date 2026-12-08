@@ -24,7 +24,7 @@ hacki doctor
 Extrae `hacki.pt` desde el artefacto de GitHub Actions y ejecuta:
 
 ```bash
-hacki serve --checkpoint ./artifacts/hacki.pt
+hacki serve --checkpoint ./artifacts/hacki.pt --allow-origin https://hacki.pages.dev
 ```
 
 En otra terminal:
