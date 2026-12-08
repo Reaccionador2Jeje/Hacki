@@ -27,6 +27,7 @@ El modelo incluido es una arquitectura entrenable, **no un modelo preentrenado**
 Hacki/
 ├── apps/web/                 # Hacki Studio: interfaz web estática
 ├── packages/cli/             # CLI instalable desde npm
+├── src/hacki/cli.py          # CLI Python instalable desde PyPI
 ├── data/                     # Instrucciones para corpus JSONL
 ├── docs/                     # Documentación
 ├── src/hacki/
@@ -102,7 +103,31 @@ hacki serve --checkpoint ./artifacts/hacki.pt --allow-origin https://TU-PROYECTO
 
 En otra terminal puedes ejecutar `hacki chat` o abrir Hacki Studio desde el navegador. El CLI no descarga pesos automáticamente: extrae primero `hacki.pt` desde el artefacto de GitHub Actions. Revisa [la guía del CLI](packages/cli/README.md).
 
-El workflow `.github/workflows/npm-publish.yml` prueba y publica el paquete al crear un tag `cli-v*` o al ejecutarlo manualmente. Requiere configurar el secreto `NPM_TOKEN` en GitHub y tener acceso al scope `@atdev` de npm.
+El workflow `.github/workflows/npm-publish.yml` prueba y publica el paquete al crear un tag `cli-v*` o al ejecutarlo manualmente mediante npm Trusted Publishing (OIDC). Configura el publicador de GitHub Actions en los ajustes del paquete npm; no requiere guardar `NPM_TOKEN` en GitHub.
+
+## Hacki Python para PyPI
+
+El paquete Python se llama `hacki` y se instala desde PyPI una vez publicada la primera versión. Incluye comandos `hacki info`, `hacki doctor`, `hacki train` y `hacki serve`. PyTorch es opcional para mantener ligera la instalación base.
+
+Instalación directa desde GitHub mientras se prepara la publicación en PyPI:
+
+```bash
+python -m pip install git+https://github.com/Reaccionador2Jeje/Hacki.git
+python -m pip install "hacki[model] @ git+https://github.com/Reaccionador2Jeje/Hacki.git"
+```
+
+Después de publicar en PyPI:
+
+```bash
+python -m pip install hacki
+python -m pip install "hacki[model]"
+hacki info
+hacki doctor
+hacki train --data data/train.jsonl --steps 1000
+hacki serve --checkpoint artifacts/hacki.pt
+```
+
+El workflow `.github/workflows/python-tests.yml` valida el paquete y construye wheel/sdist. `.github/workflows/pypi-publish.yml` publica mediante PyPI Trusted Publishing (OIDC) al crear un tag `python-v*`. Consulta [la guía de publicación Python](docs/PYPI_PUBLISHING.md) para configurar el publicador y el entorno `pypi` en GitHub.
 
 ## Cloudflare Pages
 
