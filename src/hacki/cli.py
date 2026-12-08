@@ -13,7 +13,9 @@ def build_parser() -> argparse.ArgumentParser:
         prog="hacki",
         description="Hacki AI: local-first model tools.",
     )
-    parser.add_argument("--version", action="version", version="Hacki %(prog)s 0.2.0")
+    from hacki import __version__
+
+    parser.add_argument("--version", action="version", version=f"Hacki {__version__}")
     subparsers = parser.add_subparsers(dest="command")
 
     subparsers.add_parser("info", help="Show package and Python information.")
