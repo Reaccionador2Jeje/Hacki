@@ -18,5 +18,16 @@
     "test": "node --test",
     "pack:check": "npm pack --dry-run"
   },
-  "keywords": ["hacki", "atdev", "ai", "llm", "cli", "local-inference"]
+  "keywords": [
+    "hacki",
+    "atdev",
+    "ai",
+    "llm",
+    "cli",
+    "local-inference"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Reaccionador2Jeje/Hacki.git"
+  }
 }
