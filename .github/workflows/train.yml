@@ -12,15 +12,9 @@ on:
     branches: [main]
     paths:
       - "data/train.jsonl"
-      - "src/hacki/model/**"
-      - "pyproject.toml"
-      - ".github/workflows/train.yml"
   pull_request:
     paths:
-      - "data/**"
-      - "src/hacki/model/**"
-      - "pyproject.toml"
-      - ".github/workflows/train.yml"
+      - "data/train.jsonl"
 
 permissions:
   contents: read
@@ -107,6 +101,8 @@ jobs:
           python -m hacki.model.train --data data/train.jsonl --output artifacts/hacki.pt --steps "$TRAINING_STEPS"
 
       - name: Write training metadata
+        env:
+          TRAINING_STEPS: ${{ github.event.inputs.steps || '300' }}
         run: |
           python - <<'PY'
           import json
@@ -122,15 +118,13 @@ jobs:
               "run_id": os.environ["GITHUB_RUN_ID"],
               "created_at": datetime.now(timezone.utc).isoformat(),
               "python": platform.python_version(),
-              "training_steps": int(os.environ.get("TRAINING_STEPS", "300")),
+              "training_steps": int(os.environ["TRAINING_STEPS"]),
               "checkpoint": "hacki.pt",
           }
           Path("artifacts/training-metadata.json").write_text(
-              json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+              json.dumps(metadata, indent=2) + "\\n", encoding="utf-8"
           )
           PY
-        env:
-          TRAINING_STEPS: ${{ github.event.inputs.steps || '300' }}
 
       - name: Upload trained checkpoint
         uses: actions/upload-artifact@v4
