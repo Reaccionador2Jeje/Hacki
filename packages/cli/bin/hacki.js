@@ -136,7 +136,10 @@ async function main() {
       process.exit(1);
     }
     const port = option("--port", "8765");
-    return run(python, ["-m", "hacki.runtime.server", "--checkpoint", checkpoint, "--host", host, "--port", port]);
+    const serverArgs = ["-m", "hacki.runtime.server", "--checkpoint", checkpoint, "--host", host, "--port", port];
+    const allowedOrigins = option("--allow-origin", "");
+    if (allowedOrigins) serverArgs.push("--allow-origin", allowedOrigins);
+    return run(python, serverArgs);
   }
 
   if (command === "chat") return chat();
